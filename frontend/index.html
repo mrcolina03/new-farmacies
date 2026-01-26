@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Microservices System Demo</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>Microservices System</h1>
+      <p>Demo simple para catálogo, inventario y ventas.</p>
+    </header>
+
+    <section class="card">
+      <h2>Token OAuth2</h2>
+      <p>Pega un token JWT obtenido del auth server.</p>
+      <input id="token" type="text" placeholder="Bearer token">
+      <button id="save-token">Guardar token</button>
+    </section>
+
+    <section class="card">
+      <h2>Catálogo</h2>
+      <button data-action="catalogo">Cargar productos</button>
+      <pre id="catalogo-output"></pre>
+      <div class="form-grid">
+        <h3>Crear producto</h3>
+        <input id="catalogo-nombre" type="text" placeholder="Nombre">
+        <input id="catalogo-descripcion" type="text" placeholder="Descripción">
+        <input id="catalogo-precio" type="number" step="0.01" placeholder="Precio">
+        <button id="catalogo-create">Crear</button>
+      </div>
+      <div class="form-grid">
+        <h3>Editar producto</h3>
+        <input id="catalogo-id" type="number" placeholder="ID">
+        <input id="catalogo-nombre-edit" type="text" placeholder="Nombre">
+        <input id="catalogo-descripcion-edit" type="text" placeholder="Descripción">
+        <input id="catalogo-precio-edit" type="number" step="0.01" placeholder="Precio">
+        <button id="catalogo-update">Actualizar</button>
+        <button id="catalogo-delete" class="danger">Eliminar</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Inventario</h2>
+      <button data-action="inventario">Cargar inventario</button>
+      <pre id="inventario-output"></pre>
+      <div class="form-grid">
+        <h3>Crear inventario</h3>
+        <input id="inventario-producto" type="number" placeholder="Producto ID">
+        <input id="inventario-stock" type="number" placeholder="Stock">
+        <button id="inventario-create">Crear</button>
+      </div>
+      <div class="form-grid">
+        <h3>Editar inventario</h3>
+        <input id="inventario-id" type="number" placeholder="ID">
+        <input id="inventario-producto-edit" type="number" placeholder="Producto ID">
+        <input id="inventario-stock-edit" type="number" placeholder="Stock">
+        <button id="inventario-update">Actualizar</button>
+        <button id="inventario-delete" class="danger">Eliminar</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Ventas</h2>
+      <button data-action="ventas">Cargar ventas</button>
+      <pre id="ventas-output"></pre>
+      <div class="form-grid">
+        <h3>Crear venta (1 detalle)</h3>
+        <input id="venta-cliente" type="text" placeholder="Cliente">
+        <input id="venta-producto" type="number" placeholder="Producto ID">
+        <input id="venta-cantidad" type="number" placeholder="Cantidad">
+        <input id="venta-precio" type="number" step="0.01" placeholder="Precio unitario">
+        <button id="venta-create">Crear</button>
+      </div>
+      <div class="form-grid">
+        <h3>Editar venta</h3>
+        <input id="venta-id" type="number" placeholder="ID">
+        <input id="venta-cliente-edit" type="text" placeholder="Cliente">
+        <input id="venta-producto-edit" type="number" placeholder="Producto ID">
+        <input id="venta-cantidad-edit" type="number" placeholder="Cantidad">
+        <input id="venta-precio-edit" type="number" step="0.01" placeholder="Precio unitario">
+        <button id="venta-update">Actualizar</button>
+        <button id="venta-delete" class="danger">Eliminar</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
