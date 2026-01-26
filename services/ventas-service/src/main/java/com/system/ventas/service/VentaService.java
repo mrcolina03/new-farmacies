@@ -7,6 +7,7 @@ import com.system.ventas.model.VentaDetalle;
 import com.system.ventas.repository.VentaRepository;
 import jakarta.annotation.PostConstruct;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -47,6 +48,32 @@ public class VentaService {
         return ventaRepository.findById(id);
     }
 
+    public Venta create(Venta venta) {
+        normalizeDetalles(venta);
+        if (venta.getFecha() == null) {
+            venta.setFecha(LocalDateTime.now());
+        }
+        return ventaRepository.save(venta);
+    }
+
+    public Optional<Venta> update(Long id, Venta venta) {
+        return ventaRepository.findById(id)
+                .map(existing -> {
+                    existing.setCliente(venta.getCliente());
+                    existing.setTotal(venta.getTotal());
+                    existing.setFecha(venta.getFecha() != null ? venta.getFecha() : LocalDateTime.now());
+                    existing.getDetalles().clear();
+                    if (venta.getDetalles() != null) {
+                        venta.getDetalles().forEach(existing::addDetalle);
+                    }
+                    return ventaRepository.save(existing);
+                });
+    }
+
+    public void delete(Long id) {
+        ventaRepository.deleteById(id);
+    }
+
     public Optional<Map<String, Object>> getVentaDetalle(Long id) {
         return ventaRepository.findById(id)
                 .map(venta -> Map.of(
@@ -61,5 +88,12 @@ public class VentaService {
                                 "precioUnitario", detalle.getPrecioUnitario()
                         )).collect(Collectors.toList())
                 ));
+    }
+
+    private void normalizeDetalles(Venta venta) {
+        if (venta.getDetalles() == null) {
+            venta.setDetalles(new ArrayList<>());
+        }
+        venta.getDetalles().forEach(detalle -> detalle.setVenta(venta));
     }
 }
