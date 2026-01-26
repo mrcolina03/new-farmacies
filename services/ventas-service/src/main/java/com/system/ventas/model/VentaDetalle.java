@@ -1,5 +1,6 @@
 package com.system.ventas.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore; 
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -23,6 +24,7 @@ public class VentaDetalle {
 
     private Double precioUnitario;
 
+    @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "venta_id")
     private Venta venta;
