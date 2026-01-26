@@ -32,4 +32,22 @@ public class ProductoService {
     public Optional<Producto> findById(Long id) {
         return productoRepository.findById(id);
     }
+
+    public Producto create(Producto producto) {
+        return productoRepository.save(producto);
+    }
+
+    public Optional<Producto> update(Long id, Producto producto) {
+        return productoRepository.findById(id)
+                .map(existing -> {
+                    existing.setNombre(producto.getNombre());
+                    existing.setDescripcion(producto.getDescripcion());
+                    existing.setPrecio(producto.getPrecio());
+                    return productoRepository.save(existing);
+                });
+    }
+
+    public void delete(Long id) {
+        productoRepository.deleteById(id);
+    }
 }

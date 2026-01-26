@@ -37,6 +37,27 @@ public class InventarioService {
         return inventarioRepository.findByProductoId(productoId);
     }
 
+    public Inventario create(Inventario inventario) {
+        return inventarioRepository.save(inventario);
+    }
+
+    public Optional<Inventario> update(Long productoId, Inventario inventario) {
+        return inventarioRepository.findByProductoId(productoId)
+                .map(existing -> {
+                    existing.setProductoId(inventario.getProductoId());
+                    existing.setStock(inventario.getStock());
+                    return inventarioRepository.save(existing);
+                });
+    }
+
+    public boolean deleteByProductoId(Long productoId) {
+        return inventarioRepository.findByProductoId(productoId)
+                .map(existing -> {
+                    inventarioRepository.delete(existing);
+                    return true;
+                }).orElse(false);
+    }
+
     public Optional<Map<String, Object>> getDetalle(Long productoId) {
         Optional<Inventario> inventario = inventarioRepository.findByProductoId(productoId);
         if (inventario.isEmpty()) {

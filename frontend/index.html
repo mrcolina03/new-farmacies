@@ -14,27 +14,66 @@
     </header>
 
     <section class="card">
-      <h2>Token OAuth2</h2>
-      <p>Pega un token JWT obtenido del auth server.</p>
-      <input id="token" type="text" placeholder="Bearer token">
-      <button id="save-token">Guardar token</button>
+      <h2>Acceso</h2>
+      <p>Inicia sesión para obtener el token automáticamente.</p>
+      <label for="username">Usuario</label>
+      <input id="username" type="text" placeholder="admin o user">
+      <label for="password">Contraseña</label>
+      <input id="password" type="password" placeholder="••••••">
+      <button id="login">Obtener token</button>
+      <p><strong>Roles activos:</strong> <span id="role-info">Sin sesión activa</span></p>
+      <label for="token">Token JWT</label>
+      <textarea id="token" rows="3" readonly placeholder="El token aparecerá aquí"></textarea>
+      <button id="copy-token">Copiar token</button>
     </section>
 
     <section class="card">
       <h2>Catálogo</h2>
       <button data-action="catalogo">Cargar productos</button>
+      <div class="form-grid">
+        <input id="producto-id" type="number" placeholder="ID producto (para editar/eliminar)">
+        <input id="producto-nombre" type="text" placeholder="Nombre">
+        <input id="producto-descripcion" type="text" placeholder="Descripción">
+        <input id="producto-precio" type="number" step="0.01" placeholder="Precio">
+      </div>
+      <div class="button-row">
+        <button id="crear-producto" data-admin-only>Crear producto</button>
+        <button id="actualizar-producto" data-admin-only>Actualizar producto</button>
+        <button id="eliminar-producto" data-admin-only>Eliminar producto</button>
+      </div>
       <pre id="catalogo-output"></pre>
     </section>
 
     <section class="card">
       <h2>Inventario</h2>
       <button data-action="inventario">Cargar inventario</button>
+      <div class="form-grid">
+        <input id="inventario-producto-id" type="number" placeholder="ID producto">
+        <input id="inventario-stock" type="number" placeholder="Stock">
+      </div>
+      <div class="button-row">
+        <button id="crear-inventario" data-admin-only>Crear inventario</button>
+        <button id="actualizar-inventario" data-admin-only>Actualizar inventario</button>
+        <button id="eliminar-inventario" data-admin-only>Eliminar inventario</button>
+      </div>
       <pre id="inventario-output"></pre>
     </section>
 
     <section class="card">
       <h2>Ventas</h2>
       <button data-action="ventas">Cargar ventas</button>
+      <div class="form-grid">
+        <input id="venta-id" type="number" placeholder="ID venta (para editar/eliminar)">
+        <input id="venta-cliente" type="text" placeholder="Cliente">
+        <input id="venta-producto-id" type="number" placeholder="ID producto">
+        <input id="venta-cantidad" type="number" placeholder="Cantidad">
+        <input id="venta-precio" type="number" step="0.01" placeholder="Precio unitario">
+      </div>
+      <div class="button-row">
+        <button id="crear-venta" data-admin-only>Registrar venta</button>
+        <button id="actualizar-venta" data-admin-only>Actualizar venta</button>
+        <button id="eliminar-venta" data-admin-only>Eliminar venta</button>
+      </div>
       <pre id="ventas-output"></pre>
     </section>
   </main>
