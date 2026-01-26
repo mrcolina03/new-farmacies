@@ -5,13 +5,29 @@ const roleInfo = document.getElementById('role-info');
 const userNameInput = document.getElementById('username');
 const passwordInput = document.getElementById('password');
 
-const outputs = {
-  catalogo: document.getElementById('catalogo-output'),
-  inventario: document.getElementById('inventario-output'),
-  ventas: document.getElementById('ventas-output')
+const tableBodies = {
+  catalogo: document.getElementById('catalogo-table-body'),
+  inventario: document.getElementById('inventario-table-body'),
+  ventas: document.getElementById('ventas-table-body')
 };
 
-const adminOnlyElements = document.querySelectorAll('[data-admin-only]');
+const emptyStates = {
+  catalogo: document.getElementById('catalogo-empty'),
+  inventario: document.getElementById('inventario-empty'),
+  ventas: document.getElementById('ventas-empty')
+};
+
+const statusLabels = {
+  catalogo: document.getElementById('catalogo-status'),
+  inventario: document.getElementById('inventario-status'),
+  ventas: document.getElementById('ventas-status')
+};
+
+const sectionState = {
+  catalogo: [],
+  inventario: [],
+  ventas: []
+};
 
 const parseJwt = (token) => {
   try {
@@ -23,6 +39,7 @@ const parseJwt = (token) => {
 };
 
 const updateRoleUI = () => {
+  const adminOnlyElements = document.querySelectorAll('[data-admin-only]');
   const token = Api.getToken();
   tokenInput.value = token;
   const payload = token ? parseJwt(token) : null;
@@ -89,15 +106,105 @@ document.querySelectorAll('button[data-action]').forEach((button) => {
   });
 });
 
+const currencyFormatter = new Intl.NumberFormat('es-EC', {
+  style: 'currency',
+  currency: 'USD'
+});
+
+const formatMoney = (value) => currencyFormatter.format(Number(value || 0));
+
+const renderTable = (section, rows) => {
+  const tableBody = tableBodies[section];
+  tableBody.innerHTML = '';
+
+  if (!rows.length) {
+    emptyStates[section].style.display = 'block';
+    return;
+  }
+
+  emptyStates[section].style.display = 'none';
+  rows.forEach((row) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = row;
+    tableBody.appendChild(tr);
+  });
+};
+
+const renderCatalogo = (productos) => {
+  const rows = productos.map((producto) => `
+    <tr data-row-id="${producto.id}">
+      <td>${producto.id ?? '-'}</td>
+      <td>${producto.nombre ?? '-'}</td>
+      <td>${producto.descripcion ?? '-'}</td>
+      <td>${formatMoney(producto.precio)}</td>
+      <td>
+        <div class="table-actions">
+          <button data-table-action="edit" data-section="catalogo" data-id="${producto.id}" data-admin-only>Editar</button>
+          <button data-table-action="disable" data-section="catalogo" data-id="${producto.id}" data-admin-only class="ghost">Deshabilitar</button>
+          <button data-table-action="delete" data-section="catalogo" data-id="${producto.id}" data-admin-only class="danger">Eliminar</button>
+        </div>
+      </td>
+    </tr>
+  `);
+  renderTable('catalogo', rows);
+};
+
+const renderInventario = (inventarios) => {
+  const rows = inventarios.map((item) => `
+    <tr data-row-id="${item.productoId}">
+      <td>${item.productoId ?? '-'}</td>
+      <td>${item.stock ?? '-'}</td>
+      <td>
+        <div class="table-actions">
+          <button data-table-action="edit" data-section="inventario" data-id="${item.productoId}" data-admin-only>Editar</button>
+          <button data-table-action="disable" data-section="inventario" data-id="${item.productoId}" data-admin-only class="ghost">Deshabilitar</button>
+          <button data-table-action="delete" data-section="inventario" data-id="${item.productoId}" data-admin-only class="danger">Eliminar</button>
+        </div>
+      </td>
+    </tr>
+  `);
+  renderTable('inventario', rows);
+};
+
+const renderVentas = (ventas) => {
+  const rows = ventas.map((venta) => `
+    <tr data-row-id="${venta.id}">
+      <td>${venta.id ?? '-'}</td>
+      <td>${venta.cliente ?? '-'}</td>
+      <td>${venta.detalles?.length ?? 0}</td>
+      <td>${formatMoney(venta.total)}</td>
+      <td>
+        <div class="table-actions">
+          <button data-table-action="edit" data-section="ventas" data-id="${venta.id}" data-admin-only>Editar</button>
+          <button data-table-action="disable" data-section="ventas" data-id="${venta.id}" data-admin-only class="ghost">Deshabilitar</button>
+          <button data-table-action="delete" data-section="ventas" data-id="${venta.id}" data-admin-only class="danger">Eliminar</button>
+        </div>
+      </td>
+    </tr>
+  `);
+  renderTable('ventas', rows);
+};
+
 const loadData = async (action) => {
-  const output = outputs[action];
-  output.textContent = 'Cargando...';
+  const statusLabel = statusLabels[action];
+  statusLabel.textContent = 'Cargando...';
 
   try {
     const data = await actions[action]();
-    output.textContent = JSON.stringify(data, null, 2);
+    sectionState[action] = Array.isArray(data) ? data : [];
+    if (action === 'catalogo') {
+      renderCatalogo(sectionState[action]);
+    }
+    if (action === 'inventario') {
+      renderInventario(sectionState[action]);
+    }
+    if (action === 'ventas') {
+      renderVentas(sectionState[action]);
+    }
+    statusLabel.textContent = `Actualizado: ${new Date().toLocaleTimeString('es-EC')}`;
+    updateRoleUI();
   } catch (error) {
-    output.textContent = `Error: ${error.message}`;
+    statusLabel.textContent = `Error: ${error.message}`;
   }
 };
 
@@ -274,3 +381,78 @@ document.getElementById('eliminar-venta').addEventListener('click', async () => 
 });
 
 updateRoleUI();
+
+document.addEventListener('click', async (event) => {
+  const button = event.target.closest('[data-table-action]');
+  if (!button) {
+    return;
+  }
+
+  if (button.disabled) {
+    return;
+  }
+
+  const section = button.dataset.section;
+  const action = button.dataset.tableAction;
+  const id = button.dataset.id;
+
+  if (action === 'edit') {
+    if (section === 'catalogo') {
+      const product = sectionState.catalogo.find((item) => String(item.id) === String(id));
+      if (product) {
+        productForm.id.value = product.id ?? '';
+        productForm.nombre.value = product.nombre ?? '';
+        productForm.descripcion.value = product.descripcion ?? '';
+        productForm.precio.value = product.precio ?? '';
+      }
+    }
+    if (section === 'inventario') {
+      const item = sectionState.inventario.find((entry) => String(entry.productoId) === String(id));
+      if (item) {
+        inventarioForm.productoId.value = item.productoId ?? '';
+        inventarioForm.stock.value = item.stock ?? '';
+      }
+    }
+    if (section === 'ventas') {
+      const venta = sectionState.ventas.find((entry) => String(entry.id) === String(id));
+      if (venta) {
+        ventaForm.id.value = venta.id ?? '';
+        ventaForm.cliente.value = venta.cliente ?? '';
+        const detalle = venta.detalles?.[0];
+        ventaForm.productoId.value = detalle?.productoId ?? '';
+        ventaForm.cantidad.value = detalle?.cantidad ?? '';
+        ventaForm.precio.value = detalle?.precioUnitario ?? '';
+      }
+    }
+    return;
+  }
+
+  if (action === 'disable') {
+    const row = button.closest('tr');
+    const isDisabled = row?.classList.toggle('is-disabled');
+    button.textContent = isDisabled ? 'Habilitar' : 'Deshabilitar';
+    return;
+  }
+
+  if (action === 'delete') {
+    try {
+      if (section === 'catalogo') {
+        await Api.request(`/catalogo/productos/${id}`, { method: 'DELETE' });
+        await loadData('catalogo');
+        alert('Producto eliminado');
+      }
+      if (section === 'inventario') {
+        await Api.request(`/inventario/inventario/${id}`, { method: 'DELETE' });
+        await loadData('inventario');
+        alert('Inventario eliminado');
+      }
+      if (section === 'ventas') {
+        await Api.request(`/ventas/ventas/${id}`, { method: 'DELETE' });
+        await loadData('ventas');
+        alert('Venta eliminada');
+      }
+    } catch (error) {
+      alert(`Error: ${error.message}`);
+    }
+  }
+});
