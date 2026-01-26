@@ -7,13 +7,16 @@ const Api = (() => {
     localStorage.setItem('access_token', token.trim());
   };
 
-  const request = async (path) => {
+  const request = async (path, options = {}) => {
     const token = getToken();
     const response = await fetch(`${baseUrl}${path}`, {
+      method: options.method || 'GET',
       headers: {
         Authorization: token.startsWith('Bearer') ? token : `Bearer ${token}`,
-        'Content-Type': 'application/json'
-      }
+        'Content-Type': 'application/json',
+        ...(options.headers || {})
+      },
+      body: options.body
     });
 
     if (!response.ok) {
@@ -21,6 +24,9 @@ const Api = (() => {
       throw new Error(message || `Error ${response.status}`);
     }
 
+    if (response.status === 204) {
+      return null;
+    }
     return response.json();
   };
 
