@@ -43,7 +43,7 @@ const login = async () => {
     return;
   }
   try {
-    const response = await fetch('http://localhost:9000/api/token', {
+    const response = await fetch('http://136.109.71.196:9000/api/token', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username, password })
